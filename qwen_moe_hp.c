@@ -817,7 +817,7 @@ static float rvv_max_f32(const float*x,int n){
     int i=0;
     while(i<n){ size_t vl=__riscv_vsetvl_e32m1(n-i);
         vfloat32m1_t vx=__riscv_vle32_v_f32m1(x+i,vl);
-        vacc=__riscv_vfmax_vv_f32m1(vacc,vx,vl); i+=vl; }
+        vacc=__riscv_vfmax_vv_f32m1_tu(vacc,vacc,vx,vl); i+=vl; }
     vfloat32m1_t vid=__riscv_vfmv_v_f_f32m1(-1e30f,__riscv_vsetvlmax_e32m1());
     vfloat32m1_t vred=__riscv_vfredmax_vs_f32m1_f32m1(vacc,vid,__riscv_vsetvlmax_e32m1());
     return __riscv_vfmv_f_s_f32m1_f32(vred);
@@ -883,7 +883,7 @@ static float vdot_f32(const float*a,const float*b,int n){
     int i=0;
     while(i<n){ size_t vl=__riscv_vsetvl_e32m1(n-i);
         vfloat32m1_t va=__riscv_vle32_v_f32m1(a+i,vl), vb=__riscv_vle32_v_f32m1(b+i,vl);
-        vacc=__riscv_vfmacc_vv_f32m1(vacc,va,vb,vl); i+=vl; }
+        vacc=__riscv_vfmacc_vv_f32m1_tu(vacc,va,vb,vl); i+=vl; }
     vfloat32m1_t vzero=__riscv_vfmv_v_f_f32m1(0.0f,__riscv_vsetvlmax_e32m1());
     vfloat32m1_t vsum=__riscv_vfredusum_vs_f32m1_f32m1(vacc,vzero,__riscv_vsetvlmax_e32m1());
     return __riscv_vfmv_f_s_f32m1_f32(vsum);
@@ -917,14 +917,14 @@ static void qk8_dot(const float*const qh[QK8_MAXGPR],const float*kj,int hd,int n
     while(i<hd){
         size_t vl=__riscv_vsetvl_e32m1(hd-i);
         vfloat32m1_t vk=__riscv_vle32_v_f32m1(kj+i,vl); /* kj chunk loaded ONCE */
-        if(n>0) a0=__riscv_vfmacc_vv_f32m1(a0,__riscv_vle32_v_f32m1(qh[0]+i,vl),vk,vl);
-        if(n>1) a1=__riscv_vfmacc_vv_f32m1(a1,__riscv_vle32_v_f32m1(qh[1]+i,vl),vk,vl);
-        if(n>2) a2=__riscv_vfmacc_vv_f32m1(a2,__riscv_vle32_v_f32m1(qh[2]+i,vl),vk,vl);
-        if(n>3) a3=__riscv_vfmacc_vv_f32m1(a3,__riscv_vle32_v_f32m1(qh[3]+i,vl),vk,vl);
-        if(n>4) a4=__riscv_vfmacc_vv_f32m1(a4,__riscv_vle32_v_f32m1(qh[4]+i,vl),vk,vl);
-        if(n>5) a5=__riscv_vfmacc_vv_f32m1(a5,__riscv_vle32_v_f32m1(qh[5]+i,vl),vk,vl);
-        if(n>6) a6=__riscv_vfmacc_vv_f32m1(a6,__riscv_vle32_v_f32m1(qh[6]+i,vl),vk,vl);
-        if(n>7) a7=__riscv_vfmacc_vv_f32m1(a7,__riscv_vle32_v_f32m1(qh[7]+i,vl),vk,vl);
+        if(n>0) a0=__riscv_vfmacc_vv_f32m1_tu(a0,__riscv_vle32_v_f32m1(qh[0]+i,vl),vk,vl);
+        if(n>1) a1=__riscv_vfmacc_vv_f32m1_tu(a1,__riscv_vle32_v_f32m1(qh[1]+i,vl),vk,vl);
+        if(n>2) a2=__riscv_vfmacc_vv_f32m1_tu(a2,__riscv_vle32_v_f32m1(qh[2]+i,vl),vk,vl);
+        if(n>3) a3=__riscv_vfmacc_vv_f32m1_tu(a3,__riscv_vle32_v_f32m1(qh[3]+i,vl),vk,vl);
+        if(n>4) a4=__riscv_vfmacc_vv_f32m1_tu(a4,__riscv_vle32_v_f32m1(qh[4]+i,vl),vk,vl);
+        if(n>5) a5=__riscv_vfmacc_vv_f32m1_tu(a5,__riscv_vle32_v_f32m1(qh[5]+i,vl),vk,vl);
+        if(n>6) a6=__riscv_vfmacc_vv_f32m1_tu(a6,__riscv_vle32_v_f32m1(qh[6]+i,vl),vk,vl);
+        if(n>7) a7=__riscv_vfmacc_vv_f32m1_tu(a7,__riscv_vle32_v_f32m1(qh[7]+i,vl),vk,vl);
         i+=vl;
     }
     vfloat32m1_t vzero=__riscv_vfmv_v_f_f32m1(0.0f,__riscv_vsetvlmax_e32m1());

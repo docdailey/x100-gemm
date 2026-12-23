@@ -17,7 +17,7 @@ static float rvv_max_f32(const float*x,int n){
     int i=0;
     while(i<n){ size_t vl=__riscv_vsetvl_e32m1(n-i);
         vfloat32m1_t vx=__riscv_vle32_v_f32m1(x+i,vl);
-        vacc=__riscv_vfmax_vv_f32m1(vacc,vx,vl); i+=vl; }
+        vacc=__riscv_vfmax_vv_f32m1_tu(vacc,vacc,vx,vl); i+=vl; }
     vfloat32m1_t vid=__riscv_vfmv_v_f_f32m1(-1e30f,__riscv_vsetvlmax_e32m1());
     vfloat32m1_t vred=__riscv_vfredmax_vs_f32m1_f32m1(vacc,vid,__riscv_vsetvlmax_e32m1());
     return __riscv_vfmv_f_s_f32m1_f32(vred);

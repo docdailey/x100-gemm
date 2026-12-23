@@ -57,7 +57,7 @@ static float vdot_f32(const float*a,const float*b,int n){
     int i=0;
     while(i<n){ size_t vl=__riscv_vsetvl_e32m2(n-i);
         vfloat32m2_t va=__riscv_vle32_v_f32m2(a+i,vl), vb=__riscv_vle32_v_f32m2(b+i,vl);
-        vacc=__riscv_vfmacc_vv_f32m2(vacc,va,vb,vl); i+=vl; }
+        vacc=__riscv_vfmacc_vv_f32m2_tu(vacc,va,vb,vl); i+=vl; }
     vfloat32m1_t vzero=__riscv_vfmv_v_f_f32m1(0.0f,__riscv_vsetvlmax_e32m1());
     vfloat32m1_t vsum=__riscv_vfredusum_vs_f32m2_f32m1(vacc,vzero,__riscv_vsetvlmax_e32m2());
     return __riscv_vfmv_f_s_f32m1_f32(vsum);
@@ -67,7 +67,7 @@ static float rvv_max_f32(const float*x,int n){
     int i=0;
     while(i<n){ size_t vl=__riscv_vsetvl_e32m2(n-i);
         vfloat32m2_t vx=__riscv_vle32_v_f32m2(x+i,vl);
-        vacc=__riscv_vfmax_vv_f32m2(vacc,vx,vl); i+=vl; }
+        vacc=__riscv_vfmax_vv_f32m2_tu(vacc,vacc,vx,vl); i+=vl; }
     vfloat32m1_t vid=__riscv_vfmv_v_f_f32m1(-1e30f,__riscv_vsetvlmax_e32m1());
     vfloat32m1_t vred=__riscv_vfredmax_vs_f32m2_f32m1(vacc,vid,__riscv_vsetvlmax_e32m2());
     return __riscv_vfmv_f_s_f32m1_f32(vred);
@@ -129,14 +129,14 @@ static void gemm_tile_4x4(const float*w0,const float*w1,const float*w2,const flo
         vfloat32m1_t vw2=__riscv_vle32_v_f32m1(w2+i,vl), vw3=__riscv_vle32_v_f32m1(w3+i,vl);
         vfloat32m1_t vx0=__riscv_vle32_v_f32m1(x0+i,vl), vx1=__riscv_vle32_v_f32m1(x1+i,vl);
         vfloat32m1_t vx2=__riscv_vle32_v_f32m1(x2+i,vl), vx3=__riscv_vle32_v_f32m1(x3+i,vl);
-        a00=__riscv_vfmacc_vv_f32m1(a00,vw0,vx0,vl); a01=__riscv_vfmacc_vv_f32m1(a01,vw1,vx0,vl);
-        a02=__riscv_vfmacc_vv_f32m1(a02,vw2,vx0,vl); a03=__riscv_vfmacc_vv_f32m1(a03,vw3,vx0,vl);
-        a10=__riscv_vfmacc_vv_f32m1(a10,vw0,vx1,vl); a11=__riscv_vfmacc_vv_f32m1(a11,vw1,vx1,vl);
-        a12=__riscv_vfmacc_vv_f32m1(a12,vw2,vx1,vl); a13=__riscv_vfmacc_vv_f32m1(a13,vw3,vx1,vl);
-        a20=__riscv_vfmacc_vv_f32m1(a20,vw0,vx2,vl); a21=__riscv_vfmacc_vv_f32m1(a21,vw1,vx2,vl);
-        a22=__riscv_vfmacc_vv_f32m1(a22,vw2,vx2,vl); a23=__riscv_vfmacc_vv_f32m1(a23,vw3,vx2,vl);
-        a30=__riscv_vfmacc_vv_f32m1(a30,vw0,vx3,vl); a31=__riscv_vfmacc_vv_f32m1(a31,vw1,vx3,vl);
-        a32=__riscv_vfmacc_vv_f32m1(a32,vw2,vx3,vl); a33=__riscv_vfmacc_vv_f32m1(a33,vw3,vx3,vl);
+        a00=__riscv_vfmacc_vv_f32m1_tu(a00,vw0,vx0,vl); a01=__riscv_vfmacc_vv_f32m1_tu(a01,vw1,vx0,vl);
+        a02=__riscv_vfmacc_vv_f32m1_tu(a02,vw2,vx0,vl); a03=__riscv_vfmacc_vv_f32m1_tu(a03,vw3,vx0,vl);
+        a10=__riscv_vfmacc_vv_f32m1_tu(a10,vw0,vx1,vl); a11=__riscv_vfmacc_vv_f32m1_tu(a11,vw1,vx1,vl);
+        a12=__riscv_vfmacc_vv_f32m1_tu(a12,vw2,vx1,vl); a13=__riscv_vfmacc_vv_f32m1_tu(a13,vw3,vx1,vl);
+        a20=__riscv_vfmacc_vv_f32m1_tu(a20,vw0,vx2,vl); a21=__riscv_vfmacc_vv_f32m1_tu(a21,vw1,vx2,vl);
+        a22=__riscv_vfmacc_vv_f32m1_tu(a22,vw2,vx2,vl); a23=__riscv_vfmacc_vv_f32m1_tu(a23,vw3,vx2,vl);
+        a30=__riscv_vfmacc_vv_f32m1_tu(a30,vw0,vx3,vl); a31=__riscv_vfmacc_vv_f32m1_tu(a31,vw1,vx3,vl);
+        a32=__riscv_vfmacc_vv_f32m1_tu(a32,vw2,vx3,vl); a33=__riscv_vfmacc_vv_f32m1_tu(a33,vw3,vx3,vl);
         i+=vl;
     }
     vfloat32m1_t vzero=__riscv_vfmv_v_f_f32m1(0.0f,__riscv_vsetvlmax_e32m1());
