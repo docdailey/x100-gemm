@@ -493,14 +493,14 @@ static void softmax_step(const Work *w,int t)
     vfloat32m2_t mx=__riscv_vfmv_v_f_f32m2(-INFINITY,vlmax);
     int n=0;
     while(n<C){ size_t vl=__riscv_vsetvl_e32m2((size_t)(C-n));
-        mx=__riscv_vfmax_vv_f32m2(mx,__riscv_vle32_v_f32m2(row+n,vl),vl); n+=(int)vl; }
+        mx=__riscv_vfmax_vv_f32m2_tu(mx,mx,__riscv_vle32_v_f32m2(row+n,vl),vl); n+=(int)vl; }
     float m=__riscv_vfmv_f_s_f32m1_f32(__riscv_vfredmax_vs_f32m2_f32m1(mx,one,vlmax));
     vfloat32m2_t sum=__riscv_vfmv_v_f_f32m2(0.0f,vlmax);
     n=0;
     while(n<C){ size_t vl=__riscv_vsetvl_e32m2((size_t)(C-n));
         vfloat32m2_t e=vexp_m2(__riscv_vfsub_vf_f32m2(__riscv_vle32_v_f32m2(row+n,vl),m,vl),vl);
         __riscv_vse32_v_f32m2(row+n,e,vl);
-        sum=__riscv_vfadd_vv_f32m2(sum,e,vl); n+=(int)vl; }
+        sum=__riscv_vfadd_vv_f32m2_tu(sum,sum,e,vl); n+=(int)vl; }
     vfloat32m1_t z=__riscv_vfmv_v_f_f32m1(0.0f,1);
     float s=__riscv_vfmv_f_s_f32m1_f32(__riscv_vfredusum_vs_f32m2_f32m1(sum,z,vlmax));
     float inv=1.0f/s;
